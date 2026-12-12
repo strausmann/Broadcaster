@@ -17,6 +17,7 @@ shadow = "9.4.1"
 indra = "4.0.0"
 blossom = "2.2.0"
 minotaur = "2.9.0"
+junit = "5.11.4"
 
 [libraries]
 protocol-codec = { group = "org.cloudburstmc.protocol", name = "bedrock-codec", version.ref = "protocol-codec" }
@@ -32,6 +33,8 @@ configurate-interface = { module = "org.spongepowered:configurate-extra-interfac
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
 
 java-websocket = { group = "org.java-websocket", name = "Java-WebSocket", version.ref = "java-websocket" }
+
+junit-bom = { group = "org.junit", name = "junit-bom", version.ref = "junit" }
 
 # Plugins
 shadow = { group = "com.gradleup.shadow", name = "shadow-gradle-plugin", version.ref = "shadow" }

@@ -19,6 +19,14 @@ dependencies {
     annotationProcessor(libs.configurate.`interface`.ap)
     api(libs.configurate.`interface`)
     implementation(libs.configurate.yaml)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 sourceSets {

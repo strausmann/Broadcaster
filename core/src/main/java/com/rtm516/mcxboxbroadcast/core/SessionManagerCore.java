@@ -229,6 +229,9 @@ public abstract class SessionManagerCore {
                 // Update the current session connection ID
                 this.sessionInfo.setConnectionId(connectionId);
             } catch (InterruptedException | ExecutionException | TimeoutException e) {
+                // Drop the half-open websocket so the next checkConnection() sees it as lost and retries,
+                // instead of leaving the session pointing at the previous (dead) connection ID
+                closeRtaWebsocket();
                 throw new SessionCreationException("Unable to get connectionId for session: " + e.getMessage());
             }
 
@@ -380,8 +383,10 @@ public abstract class SessionManagerCore {
     /**
      * Check the connections we depend on and if any are down re-open them and re-create the session
      * This should be called before any updates to the session otherwise they might fail
+     *
+     * @return True if the connections are open, either already or after re-creating the session, false otherwise
      */
-    protected synchronized void checkConnection() {
+    protected synchronized boolean checkConnection() {
         boolean rtaIsOpen = this.rtaWebsocket != null && this.rtaWebsocket.isOpen();
         boolean signalingIsOpen = this.signaling != null && this.signaling.isActive();
 
@@ -395,8 +400,11 @@ public abstract class SessionManagerCore {
                 logger.info("WebSocket session reconnected");
             } catch (SessionCreationException | SessionUpdateException e) {
                 logger.error("Session is dead and hit exception trying to re-create it", e);
+                return false;
             }
         }
+
+        return true;
     }
 
     /**
@@ -426,11 +434,19 @@ public abstract class SessionManagerCore {
      * Setup the RTA websocket connection
      */
     protected void setupRtaWebsocket() {
-        if (rtaWebsocket != null) {
-            rtaWebsocket.close();
-        }
+        closeRtaWebsocket();
         rtaWebsocket = new RtaWebsocketClient(this);
         rtaWebsocket.connect();
+    }
+
+    /**
+     * Close the RTA websocket connection, if there is one
+     */
+    private void closeRtaWebsocket() {
+        if (rtaWebsocket != null) {
+            rtaWebsocket.close();
+            rtaWebsocket = null;
+        }
     }
 
     protected void setupNetherNet() {
