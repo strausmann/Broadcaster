@@ -427,8 +427,10 @@ public class SessionManager extends SessionManagerCore {
 
     @Override
     protected void updateSession() throws SessionUpdateException {
-        // Make sure the websocket connection is still active
-        checkConnection();
+        // Make sure the websocket connection is still active, otherwise the session would keep the dead connection ID
+        if (!checkConnection()) {
+            throw new SessionUpdateException("Session connection is not established, skipping update");
+        }
 
         String responseBody = super.updateSessionInternal(Constants.CREATE_SESSION.formatted(this.sessionInfo.getSessionId()), new CreateSessionRequest(this.sessionInfo, nonces));
         try {
